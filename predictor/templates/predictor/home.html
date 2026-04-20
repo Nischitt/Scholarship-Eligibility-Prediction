@@ -1,0 +1,239 @@
+{% extends 'predictor/base.html' %}
+
+{% block title %}Home - Scholarship Predictor{% endblock %}
+
+{% block content %}
+<style>
+    /* Modern Theme Overrides */
+    :root {
+        --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        --glass-bg: rgba(255, 255, 255, 0.7);
+        --glass-border: rgba(255, 255, 255, 0.3);
+    }
+
+    body {
+        background-color: #f8fafc;
+        background-image: 
+            radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+            radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.15) 0px, transparent 50%),
+            radial-gradient(at 100% 100%, rgba(20, 184, 166, 0.1) 0px, transparent 50%),
+            radial-gradient(at 0% 100%, rgba(99, 102, 241, 0.1) 0px, transparent 50%);
+        background-attachment: fixed;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .hero-section {
+        padding: 100px 0 60px;
+        position: relative;
+    }
+
+    /* Floating Animation for Visual Interest */
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+        100% { transform: translateY(0px); }
+    }
+
+    .hero-badge {
+        background: #e0e7ff;
+        color: #4338ca;
+        padding: 8px 16px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-block;
+        margin-bottom: 1.5rem;
+    }
+
+    .main-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        letter-spacing: -1px;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+   .glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px) saturate(180%);
+        -webkit-backdrop-filter: blur(12px) saturate(180%);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    }
+
+    .glass-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Simplified Background Blobs */
+    .bg-blob {
+        position: absolute;
+        z-index: -1;
+        opacity: 0.2;
+        filter: blur(80px);
+        border-radius: 50%;
+        animation: pulse 10s infinite alternate;
+    }
+
+    @keyframes pulse {
+        from { transform: scale(1); }
+        to { transform: scale(1.2); }
+    }
+
+    .icon-box {
+        width: 64px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 16px;
+        margin-bottom: 20px;
+        background: white;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+    }
+
+    /* Timeline Stepper */
+    .step-container {
+        position: relative;
+        z-index: 1;
+    }
+
+    .step-number {
+        font-size: 3rem;
+        font-weight: 900;
+        opacity: 0.1;
+        position: absolute;
+        top: -10px;
+        left: 20px;
+        color: #000;
+    }
+
+    /* Buttons */
+    .btn-glow {
+        background: var(--primary-gradient);
+        border: none;
+        color: white;
+        padding: 16px 40px;
+        border-radius: 14px;
+        font-weight: 600;
+        transition: all 0.3s;
+        box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-glow:hover {
+        box-shadow: 0 15px 30px rgba(99, 102, 241, 0.5);
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    .stat-card {
+        padding: 30px;
+        border-radius: 20px;
+        background: white;
+    }
+</style>
+
+<div class="container">
+    <section class="hero-section text-center">
+        <h1 class="main-title mb-3">Your Education, <br>Predicted by ML.</h1>
+        <p class="text-muted fs-5 mb-5 mx-auto" style="max-width: 600px;">
+            Stop guessing your future. Get a data-driven probability score for international and local scholarships in under 60 seconds.
+        </p>
+        
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'predict' %}" class="btn btn-glow btn-lg">
+                Get Started Now <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'signup' %}" class="btn btn-light btn-lg px-4" style="border-radius: 14px; border: 1px solid #e2e8f0;">
+                Create Account
+            </a>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="row g-4 mb-5 pb-5">
+        <div class="col-lg-4">
+            <div class="glass-card p-4 h-100">
+                <div class="icon-box text-primary">
+                    <i class="bi bi-bar-chart-steps fs-2"></i>
+                </div>
+                <h4>High Precision</h4>
+                <p class="text-muted">Our model cross-references your GPA with thousands of successful applicant profiles.</p>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="glass-card p-4 h-100">
+                <div class="icon-box text-warning">
+                    <i class="bi bi-lightning-charge fs-2"></i>
+                </div>
+                <h4>Instant Feedback</h4>
+                <p class="text-muted">Real-time processing ensures you get your eligibility report without any delay.</p>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="glass-card p-4 h-100">
+                <div class="icon-box text-success">
+                    <i class="bi bi-lightbulb fs-2"></i>
+                </div>
+                <h4>Smart Roadmap</h4>
+                <p class="text-muted">Receive actionable advice on how to improve your scores for specific scholarships.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="py-5">
+        <div class="glass-card p-5">
+            <h2 class="text-center fw-bold mb-5">The Roadmap to Success</h2>
+            <div class="row g-5">
+                <div class="col-md-3 step-container">
+                    <span class="step-number">01</span>
+                    <h5 class="fw-bold">Profile</h5>
+                    <p class="small text-muted">Input your academic achievements and extracurriculars.</p>
+                </div>
+                <div class="col-md-3 step-container">
+                    <span class="step-number">02</span>
+                    <h5 class="fw-bold">Analyze</h5>
+                    <p class="small text-muted">AI compares your data against global scholarship trends.</p>
+                </div>
+                <div class="col-md-3 step-container">
+                    <span class="step-number">03</span>
+                    <h5 class="fw-bold">Report</h5>
+                    <p class="small text-muted">Get a detailed probability score and success breakdown.</p>
+                </div>
+                <div class="col-md-3 step-container">
+                    <span class="step-number">04</span>
+                    <h5 class="fw-bold">Apply</h5>
+                    <p class="small text-muted">Use our tailored tips to perfect your final application.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-4 text-center">
+        <div class="col-md-4">
+            <div class="stat-card shadow-sm">
+                <h2 class="fw-bold color-indigo">98%</h2>
+                <span class="text-muted text-uppercase small ls-wide">User Satisfaction</span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card shadow-sm">
+                <h2 class="fw-bold color-indigo">50k+</h2>
+                <span class="text-muted text-uppercase small ls-wide">Scholarships Indexed</span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card shadow-sm">
+                <h2 class="fw-bold color-indigo">Fast</h2>
+                <span class="text-muted text-uppercase small ls-wide">AI Processing</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

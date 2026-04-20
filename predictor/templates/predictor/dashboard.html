@@ -1,0 +1,270 @@
+{% extends 'predictor/base.html' %}
+
+{% block title %}Dashboard - Scholarship Predictor{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-container {
+    margin-top: 40px;
+}
+
+/* Glass Stat Cards */
+.stat-card {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255,255,255,0.4);
+    height: 100%;
+}
+
+.stat-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+}
+
+.stat-card h3 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-top: 10px;
+}
+
+.stat-card p {
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    color: #64748b;
+    margin: 0;
+}
+
+.stat-icon {
+    font-size: 3rem;
+    opacity: 0.15;
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
+/* Glass Chart Card */
+.glass-card {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(12px);
+    border-radius: 25px;
+    padding: 35px;
+    border: 1px solid rgba(255,255,255,0.4);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+}
+
+.chart-title {
+    font-weight: 600;
+    margin-bottom: 25px;
+}
+
+/* Recent Predictions */
+.recent-card {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(12px);
+    border-radius: 25px;
+    padding: 35px;
+    border: 1px solid rgba(255,255,255,0.4);
+}
+
+.prediction-item {
+    background: rgba(255,255,255,0.9);
+    border-radius: 15px;
+    padding: 15px 20px;
+    margin-bottom: 15px;
+    transition: 0.3s;
+    border-left: 5px solid #6366f1;
+}
+
+.prediction-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+}
+
+.prediction-item.eligible {
+    border-left-color: #22c55e;
+}
+
+.prediction-item.not-eligible {
+    border-left-color: #ef4444;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container dashboard-container">
+
+    <div class="content-wrapper">
+
+        <h2 class="mb-4 fw-bold">
+            <i class="bi bi-speedometer2 text-primary"></i> Dashboard Overview
+        </h2>
+
+        <!-- Stats Row -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <i class="bi bi-people-fill stat-icon text-primary"></i>
+                    <p>Total Predictions</p>
+                    <h3 class="text-primary">{{ stats.total }}</h3>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <i class="bi bi-check-circle-fill stat-icon text-success"></i>
+                    <p>Eligible</p>
+                    <h3 class="text-success">{{ stats.eligible }}</h3>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <i class="bi bi-x-circle-fill stat-icon text-danger"></i>
+                    <p>Not Eligible</p>
+                    <h3 class="text-danger">{{ stats.not_eligible }}</h3>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <i class="bi bi-percent stat-icon text-info"></i>
+                    <p>Success Rate</p>
+                    <h3 class="text-info">{{ stats.success_rate|floatformat:1 }}%</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-6">
+                <div class="glass-card">
+                    <h5 class="chart-title">
+                        <i class="bi bi-bar-chart-fill text-primary"></i> Predictions by Field
+                    </h5>
+                    <canvas id="fieldChart"></canvas>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="glass-card">
+                    <h5 class="chart-title">
+                        <i class="bi bi-pie-chart-fill text-success"></i> Eligibility Distribution
+                    </h5>
+                    <canvas id="eligibilityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- GPA Chart -->
+        <div class="glass-card mb-5">
+            <h5 class="chart-title">
+                <i class="bi bi-graph-up text-info"></i> GPA Comparison
+            </h5>
+            <canvas id="gpaChart"></canvas>
+        </div>
+
+        <!-- Recent Predictions -->
+        {% if recent_predictions %}
+        <div class="recent-card">
+            <h5 class="chart-title">
+                <i class="bi bi-clock-history text-primary"></i> Recent Predictions
+            </h5>
+
+            {% for pred in recent_predictions %}
+            <div class="prediction-item {% if pred.prediction == 1 %}eligible{% else %}not-eligible{% endif %}">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ pred.user.username }}</strong> — {{ pred.field_of_study }}
+                        <br>
+                        <small class="text-muted">
+                            GPA: {{ pred.gpa|floatformat:2 }} |
+                            Income: {{ pred.family_income|floatformat:0 }} |
+                            {{ pred.created_at|timesince }} ago
+                        </small>
+                    </div>
+
+                    {% if pred.prediction == 1 %}
+                        <span class="badge bg-success rounded-pill px-3 py-2">
+                            Eligible {{ pred.probability_eligible|floatformat:0 }}%
+                        </span>
+                    {% else %}
+                        <span class="badge bg-danger rounded-pill px-3 py-2">
+                            Not Eligible {{ pred.probability_not_eligible|floatformat:0 }}%
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const commonOptions = {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: { legend: { display: false } }
+};
+
+// Field Chart
+new Chart(document.getElementById('fieldChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ field_labels|safe }},
+        datasets: [{
+            data: {{ field_data|safe }},
+            backgroundColor: 'rgba(99,102,241,0.7)',
+            borderRadius: 10
+        }]
+    },
+    options: commonOptions
+});
+
+// Eligibility Chart
+new Chart(document.getElementById('eligibilityChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Eligible', 'Not Eligible'],
+        datasets: [{
+            data: [{{ stats.eligible }}, {{ stats.not_eligible }}],
+            backgroundColor: ['#22c55e','#ef4444']
+        }]
+    }
+});
+
+// GPA Chart
+new Chart(document.getElementById('gpaChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Eligible', 'Not Eligible', 'Overall'],
+        datasets: [{
+            data: [
+                {{ stats.avg_gpa_eligible|default:0 }},
+                {{ stats.avg_gpa_not_eligible|default:0 }},
+                {{ stats.avg_gpa|default:0 }}
+            ],
+            backgroundColor: ['#22c55e','#ef4444','#6366f1'],
+            borderRadius: 10
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { beginAtZero: true, max: 4 }
+        },
+        plugins: { legend: { display: false } }
+    }
+});
+</script>
+{% endblock %}
